@@ -1,5 +1,7 @@
 # REDON Games Website
 
+> The first SPS Core installer is planned without Default Memory, Team Workplane, and internal Discovery/Builder. Current download status comes from the Desktop release channels. See [bilingual copy for SPS and Download pages](SPS-FIRST-RELEASE-WEB-COPY.md).
+
 The bilingual static website for REDON Games, an independent game studio building original game worlds and the tools behind them. The site introduces the studio, its in-development project RG-01, and SPS, an independent AI development workspace in private beta.
 
 ## Pages
