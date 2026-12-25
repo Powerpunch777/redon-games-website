@@ -12,7 +12,7 @@ const localizedImages = Array.from(document.querySelectorAll("img[data-alt-ko]")
 const description = document.querySelector('meta[name="description"]');
 const menuButton = document.querySelector(".menu-button");
 const navigation = document.querySelector(".primary-nav");
-const mobile = window.matchMedia("(max-width: 760px)");
+const mobile = window.matchMedia("(max-width: 900px)");
 const menuLabels = {
   en: { open: "Close navigation", closed: "Open navigation" },
   ko: { open: "메뉴 닫기", closed: "메뉴 열기" },
@@ -71,7 +71,12 @@ menuButton.addEventListener("click", () => {
   if (open) navigation.querySelector("a").focus();
 });
 
+// Escape also closes the desktop game list until the pointer or focus comes back.
+const games = document.querySelector(".nav-games");
+for (const type of ["pointerenter", "focusin"]) games.addEventListener(type, () => games.classList.remove("is-dismissed"));
+
 document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") games.classList.add("is-dismissed");
   if (event.key === "Escape" && menuIsOpen()) {
     setMenu(false);
     menuButton.focus();

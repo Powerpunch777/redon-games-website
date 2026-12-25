@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node src/build.mjs && node scripts/sync-shell.mjs",
+    "check": "node scripts/sync-shell.mjs --check && node scripts/check-site.mjs",
+    "preview": "node scripts/preview-site.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

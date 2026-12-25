@@ -4,16 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="REDON Games is an independent game studio creating original worlds and the tools behind them." data-en="REDON Games is an independent game studio creating original worlds and the tools behind them." data-ko="REDON Games는 오리지널 게임 세계와 그 제작에 필요한 도구를 만드는 독립 게임 스튜디오입니다." />
-    <meta name="theme-color" content="#0B0F17" />
+    <meta name="theme-color" content="#123F94" />
     <meta property="og:title" content="REDON Games — We Build Worlds" />
     <meta property="og:description" content="An independent game studio creating original worlds and the tools behind them." />
-    <meta property="og:image" content="https://redongames.com/assets/redon-hero-1500.webp" />
+    <meta property="og:image" content="https://redongames.com/assets/og.jpg" />
     <meta property="og:url" content="https://redongames.com/" />
     <meta property="og:type" content="website" />
     <link rel="canonical" href="https://redongames.com/" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&amp;display=swap" />
+    <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="./assets/fonts/archivo-expanded.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./styles/pages.css" />
@@ -21,14 +21,22 @@
   </head>
   <body class="home-page">
     <a class="skip-link" href="#main" data-en="Skip to content" data-ko="본문으로 건너뛰기">Skip to content</a>
-    <header class="site-header site-header--overlay">
+    <header class="site-header">
       <div class="header-inner page-width">
         <a class="brand" href="./" aria-label="REDON Games home" data-label-ko="REDON Games 홈">
-          <span class="brand-monogram" aria-hidden="true">R</span>
+          <img src="./assets/emblem.svg" alt="" width="74" height="22" />
           <span>REDON GAMES</span>
         </a>
         <nav id="mobile-navigation" class="primary-nav" aria-label="Main navigation" data-label-ko="주 메뉴">
-          <a href="./games/" data-en="Games" data-ko="게임">Games</a>
+          <div class="nav-games">
+            <a href="./games/"><span data-en="Games" data-ko="게임">Games</span><svg viewBox="0 0 12 8" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M1 1.5l5 5 5-5"/></svg></a>
+            <div class="nav-panel">
+              <a href="./games/dig-to-the-core/"><img src="./assets/thumb-dig-to-the-core.webp" alt="" width="184" height="120" loading="lazy" /><span><span data-en="Dig to the Core" data-ko="Dig to the Core">Dig to the Core</span><small data-en="On Roblox now" data-ko="지금 Roblox에서">On Roblox now</small></span></a>
+              <a href="./games/stop-animals/"><img src="./assets/thumb-stop-animals.webp" alt="" width="184" height="120" loading="lazy" /><span><span data-en="Stop Animals!" data-ko="동물을 세우세요!">Stop Animals!</span><small data-en="In development" data-ko="개발 중">In development</small></span></a>
+              <a href="./games/storm-passage/"><img src="./assets/thumb-storm-passage.webp" alt="" width="184" height="120" loading="lazy" /><span><span data-en="Storm Passage" data-ko="폭풍 항로">Storm Passage</span><small data-en="In development" data-ko="개발 중">In development</small></span></a>
+              <a href="./games/#rg-01"><img src="./assets/thumb-rg-01.webp" alt="" width="184" height="120" loading="lazy" /><span><span>RG-01</span><small data-en="In development" data-ko="개발 중">In development</small></span></a>
+            </div>
+          </div>
           <a href="./sps/" data-en="SPS" data-ko="SPS">SPS</a>
           <a href="./studio/" data-en="Studio" data-ko="스튜디오">Studio</a>
           <a href="./contact/" data-en="Contact" data-ko="문의">Contact</a>
@@ -36,9 +44,9 @@
         <div class="header-actions">
           <div class="language-switch" role="group" aria-label="Language selection" data-label-ko="언어 선택">
             <button type="button" class="language-button" data-language="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
-            <span aria-hidden="true">/</span>
             <button type="button" class="language-button" data-language="ko" lang="ko" aria-label="한국어" aria-pressed="false">KO</button>
           </div>
+          <a class="button button-primary button-small header-play" href="https://www.roblox.com/games/101836088541822/Dig-to-the-Core" target="_blank" rel="noopener" data-en="Play on Roblox" data-ko="Roblox에서 플레이">Play on Roblox</a>
           <button class="menu-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-navigation">
             <span></span><span></span><span></span>
           </button>
@@ -46,85 +54,146 @@
       </div>
     </header>
 
-    <main id="main">
-      <section id="top" class="image-hero home-hero" aria-labelledby="hero-title">
-        <picture class="image-hero-art">
-          <source type="image/webp" srcset="./assets/redon-hero-900.webp 900w, ./assets/redon-hero-1500.webp 1500w" sizes="100vw" />
-          <img src="./assets/redon-hero-keyart.png" alt="" width="1672" height="941" fetchpriority="high" />
-        </picture>
-        <div class="image-hero-copy page-width">
-          <p class="eyebrow">REDON GAMES</p>
-          <h1 id="hero-title">
-            <span data-en="We Build Worlds." data-ko="우리는 세계를 만듭니다.">We Build Worlds.</span>
-            <span class="hero-subtitle" data-en="And the Tools Behind Them." data-ko="그리고 그 세계를 만드는 기술도.">And the Tools Behind Them.</span>
-          </h1>
-          <p class="page-lede" data-en="An independent game studio creating original worlds and the technology behind them." data-ko="오리지널 게임 세계와 그 세계를 만드는 기술을 개발하는 독립 게임 스튜디오입니다.">An independent game studio creating original worlds and the technology behind them.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="./games/"><span data-en="Explore Games" data-ko="게임 살펴보기">Explore Games</span><span aria-hidden="true">→</span></a>
-            <a class="button button-outline" href="./sps/" data-en="Discover SPS" data-ko="SPS 알아보기">Discover SPS</a>
+    <main id="main" class="on-dark">
+      <div class="dive">
+        <canvas id="world" aria-hidden="true"></canvas>
+
+        <section id="sky" class="stage stage--sky on-light-scene" data-stage aria-labelledby="hero-title">
+          <img class="stage-still" src="./assets/still-sky.webp" alt="" width="1600" height="900" fetchpriority="high" />
+          <div class="stage-inner page-width">
+            <div class="stage-copy">
+              <h1 id="hero-title">
+                <span data-en="We Build Worlds." data-ko="우리는 세계를 만듭니다.">We Build Worlds.</span>
+                <span class="hero-subtitle" data-en="And the Tools Behind Them." data-ko="그리고 그 세계를 만드는 기술도.">And the Tools Behind Them.</span>
+              </h1>
+              <p class="page-lede" data-en="REDON Games is an independent game studio. Four stops lie below: three games, and the technology at the core." data-ko="REDON Games는 독립 게임 스튜디오입니다. 아래로 네 곳이 이어집니다. 게임 세 편, 그리고 가장 깊은 곳의 기술입니다.">REDON Games is an independent game studio. Four stops lie below: three games, and the technology at the core.</p>
+              <div class="actions">
+                <a class="button button-primary" href="#stop-animals" data-en="Dive in" data-ko="내려가기">Dive in</a>
+                <a class="button button-outline" href="./games/" data-en="See all games" data-ko="게임 모두 보기">See all games</a>
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="building" class="section page-width" aria-labelledby="featured-title">
-        <div class="section-heading">
-          <h2 id="featured-title" data-en="What We’re Building" data-ko="우리가 만들고 있는 것">What We’re Building</h2>
-        </div>
-        <div class="featured-grid">
-          <article class="card featured-card">
-            <div class="featured-art">
-              <img src="./assets/redon-hero-900.webp" srcset="./assets/redon-hero-900.webp 900w, ./assets/redon-hero-1500.webp 1500w" sizes="(max-width: 760px) calc(100vw - 36px), (max-width: 1350px) 52vw, 700px" alt="A lone explorer approaches a tower in a rocky landscape" data-alt-ko="바위산 사이로 솟은 탑에 다가가는 탐험가" width="900" height="507" loading="lazy" decoding="async" />
+        <section id="stop-animals" class="stage stage--pasture on-light-scene" data-stage aria-labelledby="stop-animals-title">
+          <img class="stage-still" src="./assets/still-stop-animals.webp" alt="" width="1600" height="900" loading="lazy" decoding="async" />
+          <div class="stage-inner page-width">
+            <div class="stage-copy">
+              <p class="status" data-en="In development" data-ko="개발 중">In development</p>
+              <h2 id="stop-animals-title" data-en="Stop Animals!" data-ko="동물을 세우세요!">Stop Animals!</h2>
+              <p class="page-lede" data-en="A herd is charging straight at you. Time the hit, stop one, and take it home to your farm." data-ko="동물 떼가 정면으로 달려옵니다. 타이밍을 맞춰 한 마리를 세우고 내 농장으로 데려가세요.">A herd is charging straight at you. Time the hit, stop one, and take it home to your farm.</p>
+              <div class="actions">
+                <a class="button button-outline" href="./games/stop-animals/" data-en="About Stop Animals!" data-ko="동물을 세우세요! 보기">About Stop Animals!</a>
+              </div>
             </div>
-            <div class="featured-copy">
-              <p class="eyebrow" data-en="Games" data-ko="게임">Games</p>
-              <h3 data-en="Original Worlds" data-ko="오리지널 세계">Original Worlds</h3>
-              <p data-en="Meet RG-01, our original game project in development." data-ko="개발 중인 오리지널 게임 프로젝트 RG-01을 소개합니다.">Meet RG-01, our original game project in development.</p>
-              <a class="text-link" href="./games/"><span data-en="Explore Games" data-ko="게임 살펴보기">Explore Games</span><span aria-hidden="true">→</span></a>
-            </div>
-          </article>
-          <article class="card featured-card">
-            <div class="featured-art featured-art--sps">
-              <img src="./assets/sps-desktop-host-settings-640.webp" srcset="./assets/sps-desktop-host-settings-640.webp 640w, ./assets/sps-desktop-host-settings.webp 961w" sizes="(max-width: 760px) calc(88vw - 36px), 38vw" alt="Host settings in the SPS Desktop development build" data-alt-ko="SPS Desktop 개발 빌드의 호스트 설정 화면" width="961" height="509" loading="lazy" decoding="async" />
-            </div>
-            <div class="featured-copy">
-              <p class="eyebrow">SPS</p>
-              <h3 data-en="AI Development Workspace" data-ko="AI 개발 작업 공간">AI Development Workspace</h3>
-              <p data-en="A modular workspace for projects, AI tools, and plugins." data-ko="프로젝트, AI 도구, 플러그인을 위한 모듈형 작업 공간입니다.">A modular workspace for projects, AI tools, and plugins.</p>
-              <a class="text-link" href="./sps/"><span data-en="Discover SPS" data-ko="SPS 알아보기">Discover SPS</span><span aria-hidden="true">→</span></a>
-            </div>
-          </article>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      <section class="section section-tinted" aria-labelledby="studio-title">
-        <div class="studio-intro page-width">
-          <img src="./assets/redon-studio-art.webp" alt="" width="803" height="630" loading="lazy" decoding="async" />
-          <div class="studio-intro-copy">
-            <p class="eyebrow" data-en="The Studio" data-ko="스튜디오">The Studio</p>
-            <h2 id="studio-title" data-en="Independent by Nature." data-ko="독립적인 방식으로 만듭니다.">Independent by Nature.</h2>
-            <p data-en="We create original experiences and build practical technology to support the creative process." data-ko="독창적인 경험을 만들고 창작 과정을 뒷받침하는 실용적인 기술을 직접 개발합니다.">We create original experiences and build practical technology to support the creative process.</p>
-            <a class="button button-outline" href="./studio/"><span data-en="About REDON Games" data-ko="REDON Games 소개">About REDON Games</span><span aria-hidden="true">→</span></a>
+        <section id="storm-passage" class="stage stage--storm" data-stage aria-labelledby="storm-passage-title">
+          <img class="stage-still" src="./assets/still-storm-passage.webp" alt="" width="1600" height="900" loading="lazy" decoding="async" />
+          <div class="stage-inner page-width">
+            <div class="stage-copy">
+              <p class="status" data-en="In development" data-ko="개발 중">In development</p>
+              <h2 id="storm-passage-title" data-en="Storm Passage" data-ko="폭풍 항로">Storm Passage</h2>
+              <p class="page-lede" data-en="Take the helm of a galleon. Race five rival ships across four seas and bring her into harbor." data-ko="갤리언의 키를 잡으세요. 경쟁선 5척과 겨루며 네 바다를 건너 항구까지 갑니다.">Take the helm of a galleon. Race five rival ships across four seas and bring her into harbor.</p>
+              <div class="actions">
+                <a class="button button-outline" href="./games/storm-passage/" data-en="About Storm Passage" data-ko="폭풍 항로 보기">About Storm Passage</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="dig-to-the-core" class="stage stage--shaft" data-stage aria-labelledby="dig-title">
+          <img class="stage-still" src="./assets/still-dig-to-the-core.webp" alt="" width="1600" height="900" loading="lazy" decoding="async" />
+          <div class="stage-inner page-width">
+            <div class="stage-copy">
+              <p class="status status--live" data-en="On Roblox now" data-ko="지금 Roblox에서">On Roblox now</p>
+              <h2 id="dig-title">Dig to the Core</h2>
+              <p class="page-lede" data-en="Start with a shovel. End with a drilling rig. The deeper you dig, the rarer the ore and the hotter the ground." data-ko="삽으로 시작해 굴착기까지. 깊이 팔수록 광물은 귀해지고 땅은 뜨거워집니다.">Start with a shovel. End with a drilling rig. The deeper you dig, the rarer the ore and the hotter the ground.</p>
+              <div class="actions">
+                <a class="button button-primary" href="https://www.roblox.com/games/101836088541822/Dig-to-the-Core" target="_blank" rel="noopener" data-en="Play on Roblox" data-ko="Roblox에서 플레이">Play on Roblox</a>
+                <a class="button button-outline" href="./games/dig-to-the-core/" data-en="About Dig to the Core" data-ko="Dig to the Core 보기">About Dig to the Core</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="core" class="stage stage--core" data-stage aria-labelledby="core-title">
+          <img class="stage-still" src="./assets/still-core.webp" alt="" width="1600" height="900" loading="lazy" decoding="async" />
+          <div class="stage-inner page-width">
+            <div class="stage-copy">
+              <p class="status" data-en="Private beta" data-ko="비공개 베타">Private beta</p>
+              <h2 id="core-title" data-en="SPS, the tools at the core" data-ko="가장 깊은 곳의 도구, SPS">SPS, the tools at the core</h2>
+              <p class="page-lede" data-en="A modular, local-first AI development workspace. Bring projects, AI tools, and plugins together in one place." data-ko="모듈형 로컬 중심 AI 개발 작업 공간입니다. 프로젝트, AI 도구, 플러그인을 한곳에 모읍니다.">A modular, local-first AI development workspace. Bring projects, AI tools, and plugins together in one place.</p>
+              <div class="actions">
+                <a class="button button-primary" href="./sps/" data-en="Discover SPS" data-ko="SPS 알아보기">Discover SPS</a>
+                <a class="button button-outline" href="./download/" data-en="Download &amp; Access" data-ko="다운로드 및 이용 안내">Download &amp; Access</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <nav class="gauge" aria-label="Depth" data-label-ko="깊이" hidden>
+          <a href="#sky" data-gauge><span data-en="Sky" data-ko="하늘">Sky</span></a>
+          <a href="#stop-animals" data-gauge><span data-en="Stop Animals!" data-ko="동물을 세우세요!">Stop Animals!</span></a>
+          <a href="#storm-passage" data-gauge><span data-en="Storm Passage" data-ko="폭풍 항로">Storm Passage</span></a>
+          <a href="#dig-to-the-core" data-gauge><span>Dig to the Core</span></a>
+          <a href="#core" data-gauge><span>SPS</span></a>
+        </nav>
+      </div>
+
+      <section class="landing" aria-labelledby="studio-title">
+        <div class="landing-inner page-width">
+          <h2 id="studio-title" data-en="Small Studio. Big Ideas." data-ko="작은 스튜디오, 큰 아이디어.">Small Studio. Big Ideas.</h2>
+          <div>
+            <p data-en="We make original games and build the technology we need to make them." data-ko="오리지널 게임을 만들고, 그 게임을 만드는 데 필요한 기술도 직접 개발합니다.">We make original games and build the technology we need to make them.</p>
+            <div class="actions">
+              <a class="button button-outline" href="./studio/" data-en="About the studio" data-ko="스튜디오 소개">About the studio</a>
+              <a class="button button-outline" href="./contact/" data-en="Get in touch" data-ko="문의하기">Get in touch</a>
+            </div>
           </div>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <div class="footer-main page-width">
+      <nav class="footer-map page-width" aria-label="Site links" data-label-ko="사이트 링크">
         <a class="brand" href="./" aria-label="REDON Games home" data-label-ko="REDON Games 홈">
-          <span class="brand-monogram" aria-hidden="true">R</span>
+          <img src="./assets/emblem.svg" alt="" width="74" height="22" />
           <span>REDON GAMES</span>
         </a>
-        <nav class="footer-nav" aria-label="Site links" data-label-ko="사이트 링크">
-          <a href="./games/" data-en="Games" data-ko="게임">Games</a>
-          <a href="./sps/" data-en="SPS" data-ko="SPS">SPS</a>
-          <a href="./studio/" data-en="Studio" data-ko="스튜디오">Studio</a>
-          <a href="./contact/" data-en="Contact" data-ko="문의">Contact</a>
-        </nav>
-        <a class="footer-github text-link" href="https://github.com/Powerpunch777/SPS" target="_blank" rel="noopener">
-          <span data-en="SPS on GitHub" data-ko="GitHub의 SPS">SPS on GitHub</span><span class="external-arrow" aria-hidden="true">↗</span>
-        </a>
-      </div>
+        <div>
+          <h2 data-en="Games" data-ko="게임">Games</h2>
+          <ul>
+            <li><a href="./games/dig-to-the-core/" data-en="Dig to the Core" data-ko="Dig to the Core">Dig to the Core</a></li>
+            <li><a href="./games/stop-animals/" data-en="Stop Animals!" data-ko="동물을 세우세요!">Stop Animals!</a></li>
+            <li><a href="./games/storm-passage/" data-en="Storm Passage" data-ko="폭풍 항로">Storm Passage</a></li>
+            <li><a href="./games/#rg-01">RG-01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 data-en="Tools" data-ko="도구">Tools</h2>
+          <ul>
+            <li><a href="./sps/" data-en="SPS" data-ko="SPS">SPS</a></li>
+            <li><a href="./download/" data-en="Download" data-ko="다운로드">Download</a></li>
+            <li><a href="https://github.com/Powerpunch777/SPS" target="_blank" rel="noopener" data-en="SPS on GitHub" data-ko="GitHub의 SPS">SPS on GitHub</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 data-en="Studio" data-ko="스튜디오">Studio</h2>
+          <ul>
+            <li><a href="./studio/" data-en="About" data-ko="소개">About</a></li>
+            <li><a href="./contact/" data-en="Contact" data-ko="문의">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 data-en="Roblox" data-ko="Roblox">Roblox</h2>
+          <ul>
+            <li><a href="https://www.roblox.com/communities/584250858/REDONGAMES" target="_blank" rel="noopener" data-en="REDONGAMES community" data-ko="REDONGAMES 커뮤니티">REDONGAMES community</a></li>
+            <li><a href="https://www.roblox.com/games/101836088541822/Dig-to-the-Core" target="_blank" rel="noopener" data-en="Play Dig to the Core" data-ko="Dig to the Core 플레이">Play Dig to the Core</a></li>
+          </ul>
+        </div>
+      </nav>
       <div class="footer-bottom page-width">
         <span>© 2026 REDON Games</span>
         <nav class="footer-legal" aria-label="Legal links" data-label-ko="정책 및 보안">
@@ -134,11 +203,13 @@
         </nav>
         <div class="language-switch" role="group" aria-label="Language selection" data-label-ko="언어 선택">
             <button type="button" class="language-button" data-language="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
-            <span aria-hidden="true">/</span>
             <button type="button" class="language-button" data-language="ko" lang="ko" aria-label="한국어" aria-pressed="false">KO</button>
           </div>
+        <a class="text-link" href="#top" data-en="Back to the sky ↑" data-ko="하늘로 돌아가기 ↑">Back to the sky ↑</a>
       </div>
+      <span class="footer-emblem" aria-hidden="true"></span>
     </footer>
     <script src="./scripts/site.js" defer></script>
+    <script type="module" src="./scripts/world.js"></script>
   </body>
 </html>

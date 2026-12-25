@@ -2,7 +2,7 @@ import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const origin = "https://redongames.com";
-const pages = ["/", "/studio/", "/games/", "/sps/", "/download/", "/contact/", "/privacy/", "/terms/", "/security/"];
+const pages = ["/", "/studio/", "/games/", "/games/dig-to-the-core/", "/games/stop-animals/", "/games/storm-passage/", "/sps/", "/download/", "/contact/", "/privacy/", "/terms/", "/security/"];
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
 const pageEntries = await Promise.all(pages.map(async (route) => [
@@ -14,6 +14,9 @@ const home = source.get("/");
 const sps = source.get("/sps/");
 const download = source.get("/download/");
 const stylesheet = await read("styles.css");
+const pageStyles = await read("styles/pages.css");
+const play = "https://www.roblox.com/games/101836088541822/Dig-to-the-Core";
+const stages = ["sky", "stop-animals", "storm-passage", "dig-to-the-core", "core"];
 const sitemap = await read("sitemap.xml");
 const previewInstaller = "https://github.com/Powerpunch777/SPS-Desktop-Preview/releases/download/v0.4.90-preview.1/SPS-Desktop-Setup-0.4.90.exe";
 const brokenLinks = [];
@@ -29,7 +32,7 @@ for (const [route, page] of source) {
     const pathname = target.pathname.replace(/index\.html$/, "");
     const targetPage = source.get(pathname);
     if (targetPage) {
-      if (target.hash && !targetPage.includes(`id="${decodeURIComponent(target.hash.slice(1))}"`)) {
+      if (target.hash && target.hash !== "#top" && !targetPage.includes(`id="${decodeURIComponent(target.hash.slice(1))}"`)) {
         brokenLinks.push(`${route} → ${reference}`);
       }
       continue;
@@ -44,10 +47,12 @@ for (const [route, page] of source) {
 }
 
 const checks = [
-  ["homepage brand and project links", home.includes("We Build Worlds.") && home.includes("independent game studio") && home.includes('href="./games/"') && home.includes('href="./sps/"')],
-  ["responsive WebP key art", home.includes("redon-hero-900.webp 900w") && home.includes("redon-hero-1500.webp 1500w")],
-  ["SPS development screenshot", [home, sps].every((page) => page.includes("sps-desktop-host-settings.webp") && page.includes("data-alt-ko="))],
-  ["shared color palette and width", ["1280px", "#0b0f17", "#438bff", "#1b2535"].every((token) => stylesheet.includes(token))],
+  ["homepage brand and project links", home.includes("We Build Worlds.") && home.includes("independent game studio") && home.includes(`href="./games/"`) && home.includes('href="./sps/"')],
+  ["home dive: five stages in order, each with a still for browsers without WebGL", stages.map((id) => home.indexOf(`<section id="${id}" class="stage`)).every((at, i, all) => at > 0 && (i === 0 || at > all[i - 1])) && (home.match(/class="stage-still"/g) ?? []).length === stages.length],
+  ["3D scene bundle and models", home.includes('type="module" src="./scripts/world.js"') && (await Promise.all(["scripts/world.js", "assets/world/animals.glb", "assets/world/galleon.glb", "assets/world/rig.glb"].map((file) => stat(fileURLToPath(new URL(file, root)))))).every((file) => file.isFile())],
+  ["home without the 3D scene keeps its stills and text", pageStyles.includes(".has-world .stage-still") && !home.includes("has-world")],
+  ["SPS development screenshot", sps.includes("sps-desktop-host-settings.webp") && sps.includes("data-alt-ko=")],
+  ["Roblox link on the released game only", source.get("/games/dig-to-the-core/").includes("On Roblox now") && home.includes(play) && ["stop-animals", "storm-passage"].every((slug) => source.get(`/games/${slug}/`).includes("In development"))],
   ["keyboard focus and reduced motion styles", stylesheet.includes(":focus-visible") && stylesheet.includes("prefers-reduced-motion: reduce")],
   ["canonical, Open Graph, and sitemap routes", pageEntries.every(([route, page]) => (
     page.includes(`rel="canonical" href="${origin}${route}"`) &&

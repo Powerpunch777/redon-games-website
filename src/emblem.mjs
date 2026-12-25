@@ -1,0 +1,15 @@
+// The REDON emblem, traced from the original artwork (2000 x 1629 px space).
+// The seven pieces stay separate so the wings can move in the 3D version.
+export const viewBox = [488, 672, 993, 297];
+export const pieces = [
+  // R
+  "M984 965L1041 874L999 832H1040.5L1125.5 745.5H842.5L876 777.8H1045.5L1022.2 801.8H946.5V831.5L995 877.5Z",
+  // left wing, running down into the point
+  "M490 675.5L611.5 752L821.2 778.6Q872 814 907 852.5Q930 879 984 965L973.5 900L818.2 743Z",
+  "M647.5 774.3L717.5 817L858 823.5L816 791.2Z",
+  "M747.5 832.3L797.2 863.4H903L870.2 835.5Z",
+  // right wing
+  "M1479 675.5L1357.8 752L1147.8 778.4Q1100 812 1058.5 851Q1082 818 1103 793Q1126 765 1150.2 742.8Z",
+  "M1322 774.3L1251.5 817L1110 823.5L1152.2 791.2Z",
+  "M1221 832.3L1171.8 863.4H1065L1097.2 835.5Z",
+];
