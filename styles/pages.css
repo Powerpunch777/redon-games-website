@@ -15,6 +15,8 @@
 .stage:target { scroll-margin-top: 0; }
 .has-world .stage-still { opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility 0s .7s; }
 .stage-inner { position: sticky; top: 0; display: flex; height: 100vh; height: 100svh; align-items: center; padding-top: var(--header); }
+.world-shown .stage-still { display: none; }
+.has-world .stage-copy { will-change: opacity; }
 .stage-copy { position: relative; isolation: isolate; max-width: min(47%, 640px); opacity: var(--show); }
 .stage[data-away] .stage-copy { pointer-events: none; }
 .stage-copy::before { position: absolute; z-index: -1; inset: -45% -40% -45% -60%; background: radial-gradient(closest-side, var(--veil), transparent); content: ""; pointer-events: none; }
