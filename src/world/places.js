@@ -295,8 +295,6 @@ export function core(texture) {
     group.add(tilt);
     rings.push([ring, speed]);
   });
-  const heart = new THREE.PointLight("#ff4a1c", 1500, 70, 1.7);
-  group.add(heart);
   return {
     group, uniforms,
     update(t) {

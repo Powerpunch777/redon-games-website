@@ -40,6 +40,7 @@ function start(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = !small;
+  renderer.debug.checkShaderErrors = false; // checking waits for the graphics driver
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2("#ffffff", 0.004);
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
@@ -87,11 +88,12 @@ function start(canvas) {
   const rigGroup = new THREE.Group();
   rigGroup.position.copy(RIG);
   rigGroup.add(ground);
-  const lampLight = new THREE.PointLight("#fff0da", 420, 40, 1.7);
-  lampLight.position.set(-7, 8, 10);
-  const deepLight = new THREE.PointLight("#ff4a14", 520, 60, 1.7);
-  deepLight.position.set(-6, -22, 2);
-  rigGroup.add(lampLight, deepLight);
+  // These two lights never leave the scene: when the number of lights changes, every
+  // shader has to be built again, which froze the fall. Out of range they are set to 0.
+  const lampLight = new THREE.PointLight("#fff0da", 0, 40, 1.7);
+  lampLight.position.copy(RIG).add(V(-7, 8, 10));
+  const deepLight = new THREE.PointLight("#ff4a14", 0, 60, 1.7); // under the rig, then inside the core
+  scene.add(lampLight, deepLight);
   const heart = core(texture);
   heart.group.position.copy(CORE);
   const dust = specks(260, [44, 60, 34], "#ffb46a", 7, 0.7);
@@ -126,12 +128,12 @@ function start(canvas) {
   const gauge = [...document.querySelectorAll("[data-gauge]")];
   const rail = document.querySelector(".gauge");
   const header = document.querySelector(".site-header");
-  let tops = [], end = Infinity, view = 1, wide = true, active = -1;
+  let tops = [], end = Infinity, view = 1, wide = true, active = -1, quality = 1;
   const measure = () => {
     const width = canvas.clientWidth, height = canvas.clientHeight;
     if (!width || !height) return;
     view = innerHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.6 : 1.75));
+    renderer.setPixelRatio(Math.max(Math.min(devicePixelRatio, small ? 1.6 : 1.75) * quality, 0.6));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     wide = camera.aspect > 0.95;
@@ -180,7 +182,7 @@ function start(canvas) {
   const draw = (dt) => {
     const goal = held ?? target();
     const before = depth ?? goal;
-    depth = held !== null || depth === null || still.matches ? goal : before + (goal - before) * (1 - Math.exp(-dt * 5.5));
+    depth = held !== null || depth === null || still.matches ? goal : before + (goal - before) * (1 - Math.exp(-dt * 8));
     speed = lerp(speed, dt ? Math.abs(depth - before) / dt : 0, 0.12);
     clock += dt;
     const t = clock;
@@ -226,7 +228,9 @@ function start(canvas) {
       auger.rotation.y = -t * 2.6;
       auger.position.y = auger.userData.y - 1.2 + Math.sin(t * 0.8) * 0.8;
     }
-    lampLight.intensity = 420 * (0.94 + 0.06 * Math.sin(t * 9) * Math.sin(t * 5.3));
+    lampLight.intensity = rigGroup.visible ? 420 * (0.94 + 0.06 * Math.sin(t * 9) * Math.sin(t * 5.3)) : 0;
+    if (heart.group.visible) { deepLight.position.copy(CORE); deepLight.distance = 70; deepLight.intensity = 1500; }
+    else { deepLight.position.copy(RIG).add(eye2.set(-6, -22, 2)); deepLight.distance = 60; deepLight.intensity = rigGroup.visible ? 520 : 0; }
     if (heart.group.visible) heart.update(t);
     for (const s of [dust, embers]) s.uniforms.time.value = t;
 
@@ -258,19 +262,59 @@ function start(canvas) {
   };
 
   /* ---------- Loop ---------- */
-  let running = false, dirty = true, onScreen = true, frame = 0;
+  let running = false, ready = false, dirty = true, onScreen = true, frame = 0;
+  // Slow graphics chips get fewer pixels instead of fewer frames. If that does not help,
+  // the limit is elsewhere (a 30 Hz screen, battery saving), so sharpness comes back.
+  const LEAST = 0.4;
+  let frames = 0, spent = 0, tried = null;
+  const pace = (gap) => {
+    if (tried === false) return;
+    spent += gap;
+    if (++frames < 40 && spent < 1200) return;
+    const mean = spent / frames;
+    frames = spent = 0;
+    if (tried && mean > tried.mean * 0.9) { quality = tried.quality; tried = false; measure(); return; }
+    tried = null;
+    if (mean < 21 || quality <= LEAST) return;
+    tried = { mean, quality };
+    quality = Math.max(quality * clamp(Math.sqrt(15 / mean), 0.5, 0.9), LEAST);
+    measure();
+  };
+  // Waits until the graphics chip has finished what it was given, and says how long that took.
+  const finished = async () => {
+    const gl = renderer.getContext(), from = performance.now();
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    do await new Promise((done) => setTimeout(done, 3));
+    while (gl.clientWaitSync(sync, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - from < 4000);
+    gl.deleteSync(sync);
+    return performance.now() - from;
+  };
+  const cost = async () => {
+    let most = 0;
+    for (const at of [0, 1]) { held = at; draw(0); most = Math.max(most, await finished()); }
+    return most;
+  };
   const tick = (now) => {
     frame = 0;
     if (!running) return;
     const dt = Math.min((now - last) / 1000 || 0, 0.05);
+    if (!still.matches) pace(now - last);
     last = now;
     if (still.matches) { if (dirty) { dirty = false; draw(0); } } else draw(dt);
     frame = requestAnimationFrame(tick);
   };
   const wake = () => {
-    const go = onScreen && !document.hidden;
+    const go = ready && onScreen && !document.hidden;
     if (go && !running) { running = true; last = performance.now(); dirty = true; frame ||= requestAnimationFrame(tick); }
     if (!go) running = false;
+  };
+  // Once the scene has faded in, the still pictures are dropped so they are not loaded during the fall.
+  const show = (on) => {
+    const page = document.documentElement.classList;
+    page.toggle("has-world", on);
+    page.remove("world-shown");
+    if (on) setTimeout(() => page.toggle("world-shown", page.contains("has-world")), 900);
   };
   addEventListener("scroll", () => { dirty = true; showText(); }, { passive: true });
   new ResizeObserver(() => { measure(); showText(); dirty = true; }).observe(document.body);
@@ -282,35 +326,39 @@ function start(canvas) {
     mouse.y = (e.clientY / innerHeight) * 2 - 1;
   }, { passive: true });
   new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; wake(); }).observe(document.querySelector(".dive"));
-  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); running = false; document.documentElement.classList.remove("has-world"); });
-  canvas.addEventListener("webglcontextrestored", () => { document.documentElement.classList.add("has-world"); wake(); });
+  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); running = false; show(false); });
+  canvas.addEventListener("webglcontextrestored", () => { if (ready) show(true); wake(); });
 
   if (still.matches) clock = 4;
   measure();
   showText();
-  draw(0);
-  document.documentElement.classList.add("has-world");
   rail?.removeAttribute("hidden");
-  wake();
-  loaded.forEach((p) => p.catch(() => {}).then(() => { dirty = true; }));
   return Promise.allSettled(loaded).then(async () => {
-    // Compile what is still out of sight now, so the first fall does not stutter.
-    const hidden = zones.filter(([o]) => !o.visible).map(([o]) => o);
-    hidden.forEach((o) => { o.visible = true; });
-    const ready = renderer.compileAsync(scene, camera);
-    hidden.forEach((o) => { o.visible = false; });
-    dirty = true;
-    await ready;
-    // Draw each place once while idle: this uploads its models before the fall reaches it.
-    for (let i = 1; i < STAGES.length; i++) {
-      await new Promise((done) => (window.requestIdleCallback ?? setTimeout)(done, { timeout: 400 }));
-      const at = depth;
-      held = i;
+    // The page shows its still pictures until every place is ready, so nothing is left to
+    // prepare during the fall: first the shaders, then one hidden drawing along the way per idle moment.
+    zones.forEach(([o]) => { o.visible = true; });
+    await renderer.compileAsync(scene, camera);
+    for (let at = STAGES.length - 1; at >= 0; at -= 0.25) {
+      await new Promise((done) => (window.requestIdleCallback ?? setTimeout)(done, { timeout: 200 }));
+      held = at;
       draw(0);
-      held = null;
-      depth = at;
-      draw(0);
+      await finished();
     }
+    // Start at a sharpness this device can keep up with. Timers are slow in a hidden tab, so do not judge there.
+    if (!document.hidden) {
+      let ms = await cost();
+      if (ms > 24 && !document.hidden) {
+        quality = clamp(Math.sqrt(15 / ms), LEAST, 1);
+        measure();
+        ms = await cost();
+      }
+      if (ms > 90 && !document.hidden) throw new Error("too slow for 3D");
+    }
+    held = depth = null;
+    draw(0);
+    ready = true;
+    show(true);
+    wake();
     // For src/stills.mjs: draw one view and return it as an image.
     return {
       shot({ at, width, height, eye: e, look: l, mark: show = false, time = 4 }) {
@@ -338,12 +386,16 @@ function start(canvas) {
 }
 
 const canvas = document.querySelector("#world");
+// No WebGL: the still images in the page stay visible.
+function giveUp() {
+  document.documentElement.classList.remove("has-world");
+  document.documentElement.classList.add("no-world");
+}
 if (canvas) {
   try {
     window.worldReady = start(canvas);
+    window.worldReady.catch(giveUp);
   } catch {
-    // No WebGL: the still images in the page stay visible.
-    document.documentElement.classList.remove("has-world");
-    document.documentElement.classList.add("no-world");
+    giveUp();
   }
 }
