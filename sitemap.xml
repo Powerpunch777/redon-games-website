@@ -13,9 +13,6 @@
     <loc>https://redongames.com/games/stop-animals/</loc>
   </url>
   <url>
-    <loc>https://redongames.com/games/storm-passage/</loc>
-  </url>
-  <url>
     <loc>https://redongames.com/sps/</loc>
   </url>
   <url>
@@ -23,6 +20,9 @@
   </url>
   <url>
     <loc>https://redongames.com/studio/</loc>
+  </url>
+  <url>
+    <loc>https://redongames.com/parents/</loc>
   </url>
   <url>
     <loc>https://redongames.com/contact/</loc>
@@ -35,5 +35,17 @@
   </url>
   <url>
     <loc>https://redongames.com/security/</loc>
+  </url>
+  <url>
+    <loc>https://redongames.com/games/stop-animals/animals/</loc>
+  </url>
+  <url>
+    <loc>https://redongames.com/news/</loc>
+  </url>
+  <url>
+    <loc>https://redongames.com/support/</loc>
+  </url>
+  <url>
+    <loc>https://redongames.com/press/</loc>
   </url>
 </urlset>

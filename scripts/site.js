@@ -95,12 +95,17 @@ document.querySelector(".site-header").addEventListener("focusout", (event) => {
 
 mobile.addEventListener("change", () => setMenu(false));
 
-let preferredLanguage = "en";
-try {
-  if (localStorage.getItem("redon-language") === "ko") preferredLanguage = "ko";
-} catch {
-  // English is the default.
+// A language the visitor picked wins. Otherwise the device's time zone tells where they are:
+// Korean in Korea, English everywhere else. Nothing is sent to find this out.
+function startingLanguage() {
+  try {
+    const saved = localStorage.getItem("redon-language");
+    if (saved === "en" || saved === "ko") return saved;
+  } catch {
+    // Storage is blocked: go by location.
+  }
+  return ["Asia/Seoul", "ROK"].includes(Intl.DateTimeFormat().resolvedOptions().timeZone) ? "ko" : "en";
 }
 
-setLanguage(preferredLanguage);
+setLanguage(startingLanguage());
 root.classList.add("has-js");

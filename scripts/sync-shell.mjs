@@ -2,21 +2,19 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const root = new URL("../", import.meta.url);
 const routes = [
-  "", "games", "games/dig-to-the-core", "games/stop-animals", "games/storm-passage",
-  "sps", "studio", "contact", "download", "privacy", "terms", "security",
+  "", "games", "games/dig-to-the-core", "games/stop-animals", "games/stop-animals/animals",
+  "news", "studio", "support", "press", "parents", "contact", "sps", "download", "privacy", "terms", "security",
 ];
-const play = "https://www.roblox.com/games/101836088541822/Dig-to-the-Core";
 const community = "https://www.roblox.com/communities/584250858/REDONGAMES";
 const github = "https://github.com/Powerpunch777/SPS";
 const games = [
-  ["dig-to-the-core", "Dig to the Core", "Dig to the Core", "On Roblox now", "지금 Roblox에서"],
-  ["stop-animals", "Stop Animals!", "동물을 세우세요!", "In development", "개발 중"],
-  ["storm-passage", "Storm Passage", "폭풍 항로", "In development", "개발 중"],
+  ["stop-animals", "Stop Animals!", "동물을 세우세요!", "On Roblox now", "지금 Roblox에서", "https://www.roblox.com/games/84405744131467/Stop-Animals"],
+  ["dig-to-the-core", "Dig to the Core", "Dig to the Core", "On Roblox now", "지금 Roblox에서", "https://www.roblox.com/games/101836088541822/Dig-to-the-Core"],
 ];
 const navigation = [
-  ["sps", "SPS", "SPS"],
+  ["news", "News", "소식"],
   ["studio", "Studio", "스튜디오"],
-  ["contact", "Contact", "문의"],
+  ["support", "Support", "고객지원"],
 ];
 const policies = [
   ["privacy", "Privacy", "개인정보"],
@@ -28,11 +26,18 @@ const text = (en, ko) => `data-en="${en}" data-ko="${ko}">${en}`;
 
 function current(route, activeRoute) {
   if (route === activeRoute) return ' aria-current="page"';
-  return activeRoute.startsWith(`${route}/`) || (activeRoute === "download" && route === "sps") ? ' aria-current="location"' : "";
+  return activeRoute.startsWith(`${route}/`) ? ' aria-current="location"' : "";
 }
 
 const link = (base, activeRoute) => ([route, en, ko]) => `<a href="${base}${route}/"${current(route, activeRoute)} ${text(en, ko)}</a>`;
 const external = (href, en, ko) => `<a href="${href}" target="_blank" rel="noopener" ${text(en, ko)}</a>`;
+
+// On a game's own pages the button opens that game; elsewhere it leads to both.
+function playButton(base, route) {
+  const game = games.find(([slug]) => route.startsWith(`games/${slug}`));
+  const target = game ? `href="${game[5]}" target="_blank" rel="noopener"` : `href="${base}games/"`;
+  return `<a class="button button-primary button-small header-play" ${target} ${text("Play free", "무료로 플레이")}</a>`;
+}
 
 function brand(base) {
   return `<a class="brand" href="${base}" aria-label="REDON Games home" data-label-ko="REDON Games 홈">
@@ -58,14 +63,13 @@ function header(base, route) {
             <a href="${base}games/"${current("games", route)}><span ${text("Games", "게임")}</span><svg viewBox="0 0 12 8" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M1 1.5l5 5 5-5"/></svg></a>
             <div class="nav-panel">
               ${games.map(([slug, en, ko, statusEn, statusKo]) => `<a href="${base}games/${slug}/"${current(`games/${slug}`, route)}><img src="${base}assets/thumb-${slug}.webp" alt="" width="184" height="120" loading="lazy" /><span><span ${text(en, ko)}</span><small ${text(statusEn, statusKo)}</small></span></a>`).join("\n              ")}
-              <a href="${base}games/#rg-01"><img src="${base}assets/thumb-rg-01.webp" alt="" width="184" height="120" loading="lazy" /><span><span>RG-01</span><small ${text("In development", "개발 중")}</small></span></a>
             </div>
           </div>
           ${navigation.map(link(base, route)).join("\n          ")}
         </nav>
         <div class="header-actions">
           ${languages()}
-          <a class="button button-primary button-small header-play" href="${play}" target="_blank" rel="noopener" ${text("Play on Roblox", "Roblox에서 플레이")}</a>
+          ${playButton(base, route)}
           <button class="menu-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-navigation">
             <span></span><span></span><span></span>
           </button>
@@ -85,10 +89,10 @@ function footer(base, route) {
   return `    <footer class="site-footer">
       <nav class="footer-map page-width" aria-label="Site links" data-label-ko="사이트 링크">
         ${brand(base)}
-        ${list("Games", "게임", [...games.map(([slug, en, ko]) => to([`games/${slug}`, en, ko])), `<a href="${base}games/#rg-01">RG-01</a>`])}
-        ${list("Tools", "도구", [to(["sps", "SPS", "SPS"]), to(["download", "Download", "다운로드"]), external(github, "SPS on GitHub", "GitHub의 SPS")])}
-        ${list("Studio", "스튜디오", [to(["studio", "About", "소개"]), to(["contact", "Contact", "문의"])])}
-        ${list("Roblox", "Roblox", [external(community, "REDONGAMES community", "REDONGAMES 커뮤니티"), external(play, "Play Dig to the Core", "Dig to the Core 플레이")])}
+        ${list("Games", "게임", [...games.map(([slug, en, ko]) => to([`games/${slug}`, en, ko])), to(["games/stop-animals/animals", "Animal guide", "동물 도감"])])}
+        ${list("Studio", "스튜디오", [to(["studio", "About", "소개"]), to(["news", "News", "소식"]), to(["press", "Press kit", "보도자료"]), to(["contact", "Contact", "문의"])])}
+        ${list("Help", "도움말", [to(["support", "Support", "고객지원"]), to(["parents", "Parents", "보호자 안내"]), external(community, "Roblox community", "Roblox 커뮤니티")])}
+        ${list("Technology", "기술", [to(["sps", "SPS", "SPS"]), to(["download", "SPS download", "SPS 다운로드"]), external(github, "SPS on GitHub", "GitHub의 SPS")])}
       </nav>
       <div class="footer-bottom page-width">
         <span>© 2026 REDON Games</span>

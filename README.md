@@ -1,25 +1,30 @@
 # REDON Games Website
 
-The bilingual static website for REDON Games, an independent game studio building original game worlds and the tools behind them. The site introduces the studio, its games (Dig to the Core, Stop Animals!, Storm Passage and RG-01), and SPS, an independent AI development workspace in private beta.
+The bilingual static website for REDON Games, an independent game studio building original game worlds and the tools behind them. The site introduces the studio, its games (Stop Animals! and Dig to the Core), and SPS, an independent AI development workspace in private beta.
 
 ## Pages
 
-- `/` — one dive from the sky to the Earth's core, passing each game on the way to SPS
+- `/` — one dive from the sky to the Earth's core, passing each game on the way to the studio
 - `/games/` — every game and its status
-- `/games/dig-to-the-core/`, `/games/stop-animals/`, `/games/storm-passage/` — one page per game
+- `/games/stop-animals/`, `/games/dig-to-the-core/` — one page per game
+- `/games/stop-animals/animals/` — the animal guide: eight regions and their animals
+- `/news/` — launches and updates
+- `/support/` — help with progress, purchases, refunds, bugs and saved data
+- `/press/` — facts, logos and pictures to download
 - `/sps/` — SPS concepts, architecture, use cases, and private beta status
 - `/download/` — stable distribution status and the installation-test preview
 - `/studio/` — the studio's purpose and working principles
+- `/parents/` — spending, chat, age ratings and saved data in the games, for parents and guardians
 - `/contact/` — email routes for general questions, collaboration, private testing, and security reports
 - `/privacy/`, `/terms/`, `/security/` — public product and security notices
 
-The website uses static HTML, CSS, and JavaScript and is published through GitHub Pages. It does not store SPS accounts, workspace details, project files, or user data. English is the default language; the EN/KO switch keeps the current route and saves the visitor's preference when browser storage is available.
+The website uses static HTML, CSS, and JavaScript and is published through GitHub Pages. It does not store SPS accounts, workspace details, project files, or user data. English is the default language. Visitors whose device is set to Korea's time zone start in Korean; the EN/KO switch overrides that and is remembered in the browser. Text inside pictures is in English.
 
 The site shows a cropped SPS Desktop development screenshot with Host settings. Keep the `/download/` status aligned with the [SPS Desktop release channel](https://github.com/Powerpunch777/SPS-Desktop-Releases/releases) and [installation-preview channel](https://github.com/Powerpunch777/SPS-Desktop-Preview/releases). The current stable download is paused; the preview is for installation and first-launch testing only.
 
 ## The dive
 
-The home page draws one three.js scene behind its text. The camera falls through one place per section (`data-stage`): sky, pasture, storm, shaft, core.
+The home page draws one three.js scene behind its text. The camera falls through one place per section (`data-stage`): sky, pasture, shaft, core.
 
 - `src/world/main.js` — camera, colours and light for each place (`STAGES`), page position, drawing loop
 - `src/world/sky.js`, `places.js`, `kit.js` — emblem and clouds, the places, shared helpers
@@ -43,7 +48,11 @@ Each route is a static HTML page. Keep the English text and its Korean counterpa
 
 Update the shared navigation in `scripts/sync-shell.mjs` and run `node scripts/sync-shell.mjs` to regenerate the headers and footers. The site serves the committed HTML directly, including when JavaScript is disabled.
 
-When RG-01 has approved public content for a detail page, copy the layout of another game page to `/games/rg-01/`. Include the project description, approved media and features, development status, and relevant external links. Register the page in the shell generator, site checker, and sitemap before linking the project card to it.
+The animal names, grades and regions in the guide come from `zoo/src/Career.luau`, `EggRules.luau` and `English.luau` in the Stop Animals! repository, and the portraits are rendered from its models. Update the guide when those change. Mystery, Mythic and Primal animals stay unnamed, as in the game.
+
+Only released games go on the site. Add a game when it is playable on Roblox, not before.
+
+To add a game page, copy the layout of another one. Include the project description, approved media and features, development status, and relevant external links. Register the page in the shell generator, site checker, and sitemap before linking to it. When a game starts saving or showing new information about players, update `/privacy/#games` and `/parents/` with it.
 
 ## Local preview
 
