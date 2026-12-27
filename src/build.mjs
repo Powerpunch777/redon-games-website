@@ -6,6 +6,8 @@ import { pieces, viewBox } from "./emblem.mjs";
 const path = pieces.join("");
 const svg = (fill) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox.join(" ")}"><path fill="${fill}" d="${path}"/></svg>\n`;
 await writeFile(new URL("../assets/emblem.svg", import.meta.url), svg("#fff"));
+await writeFile(new URL("../assets/press/redon-games-white.svg", import.meta.url), svg("#fff"));
+await writeFile(new URL("../assets/press/redon-games-red.svg", import.meta.url), svg("#d41c08"));
 // Square icon: the wings are too thin at 16 px, so the icon uses the full mark on brand red.
 await writeFile(new URL("../assets/icon.svg", import.meta.url),
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#d41c08"/><path fill="#fff" transform="translate(32 33) scale(.146) translate(-984 -855)" d="${pieces[0]}"/></svg>\n`);

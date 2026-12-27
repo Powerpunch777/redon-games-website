@@ -2,7 +2,7 @@ import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const origin = "https://redongames.com";
-const pages = ["/", "/studio/", "/games/", "/games/dig-to-the-core/", "/games/stop-animals/", "/games/storm-passage/", "/sps/", "/download/", "/contact/", "/privacy/", "/terms/", "/security/"];
+const pages = ["/", "/news/", "/studio/", "/support/", "/press/", "/parents/", "/games/", "/games/dig-to-the-core/", "/games/stop-animals/", "/games/stop-animals/animals/", "/sps/", "/download/", "/contact/", "/privacy/", "/terms/", "/security/"];
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
 const pageEntries = await Promise.all(pages.map(async (route) => [
@@ -15,8 +15,9 @@ const sps = source.get("/sps/");
 const download = source.get("/download/");
 const stylesheet = await read("styles.css");
 const pageStyles = await read("styles/pages.css");
-const play = "https://www.roblox.com/games/101836088541822/Dig-to-the-Core";
-const stages = ["sky", "stop-animals", "storm-passage", "dig-to-the-core", "core"];
+const play = { "stop-animals": "https://www.roblox.com/games/84405744131467/Stop-Animals", "dig-to-the-core": "https://www.roblox.com/games/101836088541822/Dig-to-the-Core" };
+const script = await read("scripts/site.js");
+const stages = ["sky", "stop-animals", "dig-to-the-core", "core"];
 const sitemap = await read("sitemap.xml");
 const previewInstaller = "https://github.com/Powerpunch777/SPS-Desktop-Preview/releases/download/v0.4.90-preview.1/SPS-Desktop-Setup-0.4.90.exe";
 const brokenLinks = [];
@@ -48,11 +49,11 @@ for (const [route, page] of source) {
 
 const checks = [
   ["homepage brand and project links", home.includes("We Build Worlds.") && home.includes("independent game studio") && home.includes(`href="./games/"`) && home.includes('href="./sps/"')],
-  ["home dive: five stages in order, each with a still for browsers without WebGL", stages.map((id) => home.indexOf(`<section id="${id}" class="stage`)).every((at, i, all) => at > 0 && (i === 0 || at > all[i - 1])) && (home.match(/class="stage-still"/g) ?? []).length === stages.length],
-  ["3D scene bundle and models", home.includes('type="module" src="./scripts/world.js"') && (await Promise.all(["scripts/world.js", "assets/world/animals.glb", "assets/world/galleon.glb", "assets/world/rig.glb"].map((file) => stat(fileURLToPath(new URL(file, root)))))).every((file) => file.isFile())],
+  ["home dive: four stages in order, each with a still for browsers without WebGL", stages.map((id) => home.indexOf(`<section id="${id}" class="stage`)).every((at, i, all) => at > 0 && (i === 0 || at > all[i - 1])) && (home.match(/class="stage-still"/g) ?? []).length === stages.length],
+  ["3D scene bundle and models", home.includes('type="module" src="./scripts/world.js"') && (await Promise.all(["scripts/world.js", "assets/world/animals.glb", "assets/world/rig.glb"].map((file) => stat(fileURLToPath(new URL(file, root)))))).every((file) => file.isFile())],
   ["home without the 3D scene keeps its stills and text", pageStyles.includes(".has-world .stage-still") && !home.includes("has-world")],
   ["SPS development screenshot", sps.includes("sps-desktop-host-settings.webp") && sps.includes("data-alt-ko=")],
-  ["Roblox link on the released game only", source.get("/games/dig-to-the-core/").includes("On Roblox now") && home.includes(play) && ["stop-animals", "storm-passage"].every((slug) => source.get(`/games/${slug}/`).includes("In development"))],
+  ["both games are live with their own Roblox link", Object.entries(play).every(([slug, url]) => [home, source.get("/games/"), source.get(`/games/${slug}/`)].every((page) => page.includes(url) && page.includes("On Roblox now")))],
   ["keyboard focus and reduced motion styles", stylesheet.includes(":focus-visible") && stylesheet.includes("prefers-reduced-motion: reduce")],
   ["canonical, Open Graph, and sitemap routes", pageEntries.every(([route, page]) => (
     page.includes(`rel="canonical" href="${origin}${route}"`) &&
@@ -74,7 +75,13 @@ const checks = [
   ["SPS private beta and workflow availability", sps.includes("Private Beta — Development in Progress") && sps.includes("Available plugins vary by build") && sps.includes("Workflow availability depends")],
   ["no public link to internal SPS services or code", pageEntries.every(([, page]) => !page.includes("app.redongames.com") && !page.includes("github.com/Powerpunch777/SPS-Source"))],
   ["no public Builder or marketplace claim", !/SPS Builder|marketplace/i.test(sps)],
-  ["RG-01 development listing", source.get("/games/").includes("RG-01") && source.get("/games/").includes("In Development")],
+  ["only released games appear", Object.keys(play).every((slug) => source.get("/games/").includes(`href="./${slug}/"`)) && pageEntries.every(([, page]) => !/In development<|Coming soon/i.test(page) && [...page.matchAll(/(?:href|src)="[^"]*(?:games\/|\/(?:art|still|thumb)-)([a-z][a-z-]*)(?:\/|\.webp)/g)].every(([, slug]) => slug in play || ["sky", "core", "sps"].includes(slug)))],
+  ["animal guide lists 32 animals in each of eight regions", (() => {
+    const regions = source.get("/games/stop-animals/animals/").split('class="region"').slice(1);
+    return regions.length === 8 && regions.every((region) => [...region.matchAll(/<dd [^>]*>([^<]*)/g)].slice(0, 5).flatMap(([, names]) => names.split(", ")).length === 31);
+  })()],
+  ["English by default, Korean in Korea, and the visitor's own choice first", pageEntries.every(([, page]) => page.includes('<html lang="en"')) && script.includes('"Asia/Seoul"') && script.indexOf("redon-language") > 0 && script.includes("return saved")],
+  ["game privacy and parents pages", source.get("/privacy/").includes('id="games"') && source.get("/parents/").includes('href="../privacy/#games"') && source.get("/parents/").includes("about.roblox.com/parental-controls")],
   ["legal and security notices and reporting route", source.get("/privacy/").includes("What SPS collects") && source.get("/terms/").includes("Private beta access") && source.get("/security/").includes("Report a vulnerability") && source.get("/contact/").includes('href="../security/"')],
 ];
 

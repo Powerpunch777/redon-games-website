@@ -101,7 +101,7 @@ p { text-wrap: pretty; }
 .primary-nav > a:hover, .nav-games > a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .5em; }
 .nav-games { position: relative; }
 .nav-games > a svg { width: 11px; transition: transform .2s ease; }
-.nav-panel { position: absolute; top: calc(100% - 2px); left: -20px; display: grid; width: 560px; grid-template-columns: 1fr 1fr; gap: 4px; padding: 10px; color: var(--ink); background: var(--paper); box-shadow: 0 18px 50px rgb(8 20 50 / 32%); visibility: hidden; opacity: 0; transform: translateY(-6px); transition: opacity .16s ease, transform .16s ease, visibility 0s .16s; }
+.nav-panel { position: absolute; top: calc(100% - 2px); left: -20px; display: grid; width: 330px; grid-template-columns: 1fr; gap: 4px; padding: 10px; color: var(--ink); background: var(--paper); box-shadow: 0 18px 50px rgb(8 20 50 / 32%); visibility: hidden; opacity: 0; transform: translateY(-6px); transition: opacity .16s ease, transform .16s ease, visibility 0s .16s; }
 @media (min-width: 901px) {
   .nav-games:hover .nav-panel, .nav-games:focus-within .nav-panel { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
   .nav-games:hover > a svg, .nav-games:focus-within > a svg { transform: rotate(180deg); }

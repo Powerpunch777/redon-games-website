@@ -88,116 +88,27 @@ export function pasture() {
   };
 }
 
-/* ---------- The sea: Storm Passage ---------- */
-const WAVES = [[1, 0.25, 0.115, 1.15, 0.95], [-0.45, 1, 0.19, 1.5, 0.5], [0.75, -0.7, 0.33, 2.0, 0.24], [0.2, 1, 0.62, 2.7, 0.1]].map(([x, z, k, s, a]) => {
-  const l = Math.hypot(x, z);
-  return [x / l, z / l, k, s, a];
-});
-export const seaHeight = (x, z, t) => WAVES.reduce((h, [dx, dz, k, s, a]) => {
-  const w = Math.sin((dx * x + dz * z) * k + t * s) * 0.5 + 0.5;
-  return h + (w * w * 2 - 0.75) * a;
-}, 0);
-
-export function sea() {
-  const uniforms = {
-    time: { value: 0 }, haze: { value: new THREE.Color() }, flash: { value: 0 }, ship: { value: new THREE.Vector4(0, 0, 0, 1) },
-  };
-  const geometry = new THREE.PlaneGeometry(260, 200, 260, 200).rotateX(-Math.PI / 2);
-  const waves = WAVES.map(([x, z, k, s, a]) => `add(vec2(${x.toFixed(4)}, ${z.toFixed(4)}), ${k}, ${s.toFixed(3)}, ${a.toFixed(3)});`).join("");
-  const mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
-    uniforms, side: THREE.DoubleSide,
-    vertexShader: /* glsl */ `
-      uniform float time; varying vec3 world; varying vec3 nrm; varying float high;
-      vec3 acc; vec2 slope; vec2 at;
-      void add(vec2 d, float k, float s, float a){
-        float p = dot(d, at) * k + time * s; float w = sin(p) * .5 + .5;
-        acc.y += (w * w * 2. - .75) * a; slope += d * (2. * w * cos(p) * k * a);
-      }
-      void main(){
-        vec4 q = modelMatrix * vec4(position, 1.); at = q.xz; acc = vec3(0.); slope = vec2(0.);
-        ${waves}
-        q.y += acc.y; high = acc.y; world = q.xyz; nrm = normalize(vec3(-slope.x, 1., -slope.y));
-        gl_Position = projectionMatrix * viewMatrix * q;
-      }`,
-    fragmentShader: /* glsl */ `
-      uniform float time, flash; uniform vec3 haze; uniform vec4 ship; varying vec3 world, nrm; varying float high;
-      ${GLSL_NOISE}
-      void main(){
-        vec3 view = normalize(cameraPosition - world);
-        float ripple = fbm(vec3(world.xz * .9, time * .5)) - .47;
-        vec3 n = normalize(nrm + vec3(ripple * .55, 0., (fbm(vec3(world.zx * 1.1 + 9., time * .45)) - .47) * .55));
-        bool under = view.y < 0. && !gl_FrontFacing;
-        float f = pow(1. - max(dot(n, view), 0.), 4.);
-        vec3 deep = vec3(.006, .045, .062), crest = vec3(.03, .22, .235), sky = haze * 1.15;
-        vec3 c = mix(deep, crest, smoothstep(-.4, 1.9, high + ripple * .6));
-        c = mix(c, sky, f * .72);
-        float spec = pow(max(dot(reflect(-normalize(vec3(.35, .55, -.7)), n), view), 0.), 60.);
-        c += spec * vec3(.6, .7, .72) * .55;
-        float lace = fbm(vec3(world.xz * vec2(1.5, 1.1) + n.xz * 2., time * .22));
-        float web = 1. - abs(fbm(vec3(world.xz * vec2(.8, .62) + n.xz * 1.5, 4. + time * .16)) - .47) * 7.;
-        float foam = smoothstep(.5, 1.9, high + (lace - .45) * 1.6) * smoothstep(.1, .95, web) * .8 + smoothstep(1.45, 2.1, high + (lace - .5) * 2.) * .5;
-        // Wash around the hull.
-        vec2 d = world.xz - ship.xy; float cs = cos(ship.z), sn = sin(ship.z); d = mat2(cs, -sn, sn, cs) * d;
-        float hull = length(d * vec2(1., .27)) ;
-        foam += (1. - smoothstep(1.3, 2.7, hull + (lace - .5) * 2.6)) * .8 * ship.w;
-        c = mix(c, vec3(.72, .82, .83), clamp(foam, 0., 1.) * .85);
-        c += flash * vec3(.16, .2, .24) * (.4 + f);
-        if(under) c = mix(vec3(.05, .3, .33), vec3(.3, .62, .62), smoothstep(.2, 1.8, high));
-        float fog = 1. - exp(-pow(length(world - cameraPosition) * .0135, 2.));
-        gl_FragColor = vec4(mix(c, haze, fog), 1.);
-        #include <colorspace_fragment>
-      }`,
-  }));
-  mesh.frustumCulled = false;
-
-  // Rain in a box that travels with the camera.
-  const count = 900;
-  const points = new Float32Array(count * 6);
-  const rnd = random(3);
-  for (let i = 0; i < count; i++) {
-    const x = (rnd() - 0.5) * 60, y = rnd() * 40, z = -rnd() * 50, l = 0.7 + rnd() * 0.9;
-    points.set([x, y, z, x + l * 0.24, y + l, z], i * 6);
+/* ---------- The ground: a meadow with a hole in it, seen while falling ---------- */
+export function land() {
+  const group = new THREE.Group();
+  const rnd = random(58);
+  const grass = ["#5fae45", "#6cbb4e", "#55a13f", "#78c456"];
+  const soil = ["#a9703a", "#98602f", "#b67d43"];
+  const list = [];
+  const size = 3;
+  const hill = (x, z, r) => Math.round(noise(x * 0.05 + 3, 2, z * 0.05) * 7 * smooth(34, 62, r));
+  for (let x = -96; x <= 96; x += size) for (let z = -96; z <= 60; z += size) {
+    const r = Math.hypot(x, z) + (noise(x * 0.16, 7, z * 0.16) - 0.5) * 5;
+    if (r < 27.5 || (z > 12 && r < 46)) continue; // open toward the camera, which falls in on that side
+    const rim = r < 31.5, h = hill(x, z, r);
+    list.push([x, h - 3, z, size, 6, size, pick(rnd, rim ? soil : grass)]);
+    if (!rim && r > 36 && rnd() < 0.05) {
+      const s = 1.5 + rnd() * 1.3;
+      list.push([x, h + 1.2 * s, z, 0.7 * s, 2.4 * s, 0.7 * s, "#7a4d2b"], [x, h + 3.2 * s, z, 3 * s, 1.8 * s, 3 * s, "#3f9a4a"], [x + 0.2 * s, h + 4.6 * s, z, 1.9 * s, 1.2 * s, 1.9 * s, "#55b45a"]);
+    }
   }
-  const rainGeometry = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(points, 3));
-  // Both ends of a drop share one height, so they wrap round together.
-  const drop = new Float32Array(count * 4).map((_, i) => (i % 2 ? points[Math.floor(i / 4) * 6 + 1] : Math.floor(i / 2) % 2));
-  rainGeometry.setAttribute("drop", new THREE.BufferAttribute(drop, 2));
-  const rainUniforms = { time: { value: 0 }, amount: { value: 0 }, base: { value: new THREE.Vector3() } };
-  const rain = new THREE.LineSegments(rainGeometry, new THREE.ShaderMaterial({
-    uniforms: rainUniforms, transparent: true, depthWrite: false,
-    vertexShader: /* glsl */ `
-      uniform float time; uniform vec3 base; attribute vec2 drop; varying float a;
-      void main(){
-        float height = mod(drop.y - time * 34., 40.);
-        vec3 p = position; p.y += height - drop.y; p.x += (height - 20.) * .24; a = drop.x;
-        gl_Position = projectionMatrix * viewMatrix * vec4(p + base - vec3(0., 20., 0.), 1.);
-      }`,
-    fragmentShader: "uniform float amount; varying float a; void main(){ gl_FragColor = vec4(.8, .9, .95, amount * (.05 + .22 * a)); }",
-  }));
-  rain.frustumCulled = false;
-  return { mesh, uniforms, rain, rainUniforms };
-}
-
-export function lightning() {
-  const material = new THREE.MeshBasicMaterial({ color: "#eef6ff", transparent: true, opacity: 0, fog: false, depthWrite: false });
-  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
-  const strike = (seed) => {
-    const rnd = random(seed);
-    const points = [];
-    const branch = (x, y, end, spread, width) => {
-      while (y > end) {
-        const nx = x + (rnd() - 0.5) * spread, ny = y - 1.2 - rnd() * 2.6;
-        points.push(x - width, y, 0, x + width, y, 0, nx, ny, 0, x + width, y, 0, nx + width * 1.8, ny, 0, nx, ny, 0);
-        if (width > 0.1 && rnd() < 0.24) branch(nx, ny, ny - 6 - rnd() * 8, spread * 1.3, width * 0.4);
-        x = nx; y = ny;
-      }
-    };
-    branch(0, 34, 0, 3.4, 0.16);
-    mesh.geometry.dispose();
-    mesh.geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
-  };
-  strike(4);
-  return { mesh, material, strike };
+  group.add(boxes(list));
+  return group;
 }
 
 /* ---------- The shaft: Dig to the Core ---------- */
@@ -226,6 +137,7 @@ export function shaft(height, texture) {
   }
   const w = radial + 1;
   for (let j = 0; j < rows; j++) for (let i = 0; i < radial; i++) {
+    if (j < rows * 0.42 && Math.sin(((i + 0.5) / radial) * Math.PI * 2) > 0.55) continue; // the camera falls in through this side
     const a = j * w + i;
     index.push(a, a + 1, a + w, a + 1, a + w + 1, a + w);
   }
@@ -233,7 +145,7 @@ export function shaft(height, texture) {
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   geometry.setIndex(index);
-  const wall = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, side: THREE.DoubleSide }));
+  const wall = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, side: THREE.BackSide }));
   wall.receiveShadow = true;
   group.add(wall);
 
@@ -322,7 +234,7 @@ export function specks(count, box, color, size, rise) {
   return { mesh, uniforms };
 }
 
-/* ---------- The core: SPS ---------- */
+/* ---------- The core: the studio ---------- */
 export function core(texture) {
   const group = new THREE.Group();
   const uniforms = { time: { value: 0 } };
